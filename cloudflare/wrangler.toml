@@ -6,7 +6,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "extralife-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "df52a3d4-6400-42ba-8a83-ce13a36b0b92"
 
 [[r2_buckets]]
 binding = "FILES"
