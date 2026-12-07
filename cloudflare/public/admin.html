@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Extra Life · Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0f1f; --panel:#151d3d; --line:#26305e; --ink:#e9ecff; --mute:#8f97c7; --heart:#ff3b5c; --lime:#b6ff3b; --sky:#3bd7ff; --pix:'Press Start 2P',monospace; --body:'Space Grotesk',system-ui,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 18px 80px; }
+  h1 { font: 16px var(--pix); margin: 0 0 24px; } h1 span { color: var(--heart); }
+  h2 { font: 12px var(--pix); margin: 36px 0 14px; color: var(--sky); }
+  .panel { background: var(--panel); border: 2px solid var(--line); padding: 16px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  input, textarea, select { width: 100%; background: var(--bg); color: var(--ink); border: 2px solid var(--line); padding: 10px 12px; font: 15px var(--body); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--lime); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .btn { font: 10px var(--pix); padding: 12px 14px; border: 0; cursor: pointer; background: var(--heart); color: #fff; box-shadow: 3px 3px 0 #000; }
+  .btn.lime { background: var(--lime); color: var(--bg); } .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .bar { height: 10px; background: var(--bg); border: 2px solid var(--line); margin-top: 8px; display: none; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--lime); }
+  .game { display: flex; gap: 14px; align-items: center; }
+  .game .t { flex: 1; min-width: 0; } .game .t b { display: block; }
+  .game .t small { color: var(--mute); }
+  .tag { font: 8px var(--pix); padding: 5px 6px; background: #ffd23b; color: var(--bg); } .tag.ready { background: var(--lime); }
+  table { width: 100%; border-collapse: collapse; } td, th { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; color: var(--mute); font-weight: 500; }
+  td select { padding: 6px; } .x { background: none; border: 0; color: var(--heart); cursor: pointer; font-size: 18px; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--lime); color: var(--bg); padding: 10px 16px; font-weight: 700; display: none; box-shadow: 3px 3px 0 #000; }
+  #toast.err { background: var(--heart); color: #fff; }
+  .hide { display: none !important; }
+  .muted { color: var(--mute); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>♥</span> EXTRA LIFE ADMIN</h1>
+
+  <div id="login" class="panel">
+    <label for="pw">Admin password</label>
+    <div class="row" style="grid-template-columns:1fr auto;margin:0">
+      <input id="pw" type="password" autocomplete="current-password">
+      <button class="btn lime" id="login-btn">Log in</button>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn lime" id="new-game">+ New game</button>
+      <a class="btn ghost" href="/" target="_blank" style="text-decoration:none">View site ↗</a>
+      <button class="btn ghost" id="logout">Log out</button>
+    </div>
+
+    <h2>GAMES</h2>
+    <div id="games"></div>
+
+    <div id="editor" class="panel hide">
+      <h2 style="margin-top:0" id="ed-title">NEW GAME</h2>
+      <div class="row">
+        <div><label>Title *</label><input id="f-title"></div>
+        <div><label>Year</label><input id="f-year" inputmode="numeric"></div>
+        <div><label>Genre</label><input id="f-genre" placeholder="Arcade · Puzzle"></div>
+      </div>
+      <div class="row">
+        <div><label>Status</label><select id="f-status"><option value="working">In progress</option><option value="ready">Revived (show download)</option></select></div>
+        <div><label>Version</label><input id="f-version" placeholder="1.0"></div>
+        <div><label>Min Android</label><input id="f-min" placeholder="Android 7.0+"></div>
+        <div><label>Card colour</label><input id="f-color" type="color" value="#ff3b5c" style="height:44px;padding:4px"></div>
+        <div><label>Order</label><input id="f-sort" inputmode="numeric" value="0"></div>
+      </div>
+      <div class="row"><div><label>Description</label><textarea id="f-blurb" rows="3"></textarea></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="save">Save game</button>
+        <button class="btn ghost" id="cancel">Cancel</button>
+        <button class="btn ghost" id="delete" style="margin-left:auto">Delete game</button>
+      </div>
+
+      <div id="files" class="hide">
+        <h2>FILES</h2>
+        <div class="row">
+          <div class="panel" style="margin:0">
+            <label>APK file</label>
+            <div class="muted" id="apk-now">No APK yet</div>
+            <input type="file" id="apk-file" accept=".apk,application/vnd.android.package-archive" style="margin-top:8px">
+            <div class="bar" id="apk-bar"><i></i></div>
+          </div>
+          <div class="panel" style="margin:0">
+            <label>Cover image (16:9 looks best)</label>
+            <div class="muted" id="cover-now">Auto pixel cover</div>
+            <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp,image/gif" style="margin-top:8px">
+            <div class="bar" id="cover-bar"><i></i></div>
+          </div>
+        </div>
+        <p class="muted">Upload the APK, then set Status to "Revived" and save. The Download button appears on the site straight away.</p>
+      </div>
+    </div>
+
+    <h2>REQUESTS</h2>
+    <div class="panel" style="overflow-x:auto"><table>
+      <thead><tr><th>Votes</th><th>Game</th><th>Status</th><th></th></tr></thead>
+      <tbody id="reqs"></tbody>
+    </table></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let pw = sessionStorage.getItem('el-admin') || '';
+  let games = [], current = null;
+
+  function toast(t, err) { const el = $('toast'); el.textContent = t; el.className = err ? 'err' : ''; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 3000); }
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { ...opts, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + pw, ...(opts.headers || {}) } });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { logout(); throw new Error('Wrong password'); }
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  function upload(kind, file, bar) {
+    return new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', `/api/admin/upload?game=${encodeURIComponent(current.id)}&kind=${kind}`);
+      x.setRequestHeader('authorization', 'Bearer ' + pw);
+      x.setRequestHeader('content-type', file.type || (kind === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream'));
+      bar.style.display = 'block'; const fill = bar.firstElementChild;
+      x.upload.onprogress = e => { if (e.lengthComputable) fill.style.width = (e.loaded / e.total * 100) + '%'; };
+      x.onload = () => { bar.style.display = 'none'; fill.style.width = 0; let d = {}; try { d = JSON.parse(x.responseText); } catch {}
+        x.status < 300 ? res(d) : rej(new Error(d.error || 'Upload failed (' + x.status + ')')); };
+      x.onerror = () => { bar.style.display = 'none'; rej(new Error('Upload failed')); };
+      x.send(file);
+    });
+  }
+
+  function logout() { pw = ''; sessionStorage.removeItem('el-admin'); $('app').classList.add('hide'); $('login').classList.remove('hide'); }
+  async function login() {
+    pw = $('pw').value || pw;
+    try { await refresh(); sessionStorage.setItem('el-admin', pw); $('login').classList.add('hide'); $('app').classList.remove('hide'); }
+    catch (e) { toast(e.message, true); }
+  }
+  $('login-btn').onclick = login; $('pw').onkeydown = e => e.key === 'Enter' && login(); $('logout').onclick = logout;
+
+  async function refresh() {
+    const [g, r] = await Promise.all([api('/api/admin/games'), api('/api/admin/requests')]);
+    games = g.games;
+    $('games').innerHTML = games.length ? games.map(x => `
+      <div class="panel game">
+        <div class="t"><b>${esc(x.title)}</b><small>${x.apk_key ? 'APK ' + (x.apk_size / 1048576).toFixed(1) + ' MB' : 'No APK'} · ${x.downloads} downloads</small></div>
+        <span class="tag ${x.status === 'ready' ? 'ready' : ''}">${x.status === 'ready' ? 'REVIVED' : 'IN PROGRESS'}</span>
+        <button class="btn ghost" data-edit="${esc(x.id)}">Edit</button>
+      </div>`).join('') : '<p class="muted">No games yet.</p>';
+    $('reqs').innerHTML = r.requests.length ? r.requests.map(q => `
+      <tr><td><b>${q.votes}</b></td><td>${esc(q.title)}${q.note ? `<div class="muted">${esc(q.note)}</div>` : ''}</td>
+      <td><select data-req="${q.id}">${['open','working','revived','rejected'].map(s => `<option ${s === q.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td><button class="x" data-del="${q.id}" title="Delete">✕</button></td></tr>`).join('') : '<tr><td colspan="4" class="muted">No requests yet.</td></tr>';
+  }
+
+  $('games').onclick = e => { const id = e.target.dataset.edit; if (id) edit(games.find(g => g.id === id)); };
+  $('new-game').onclick = () => edit(null);
+  $('cancel').onclick = () => $('editor').classList.add('hide');
+
+  function edit(g) {
+    current = g;
+    $('ed-title').textContent = g ? 'EDIT GAME' : 'NEW GAME';
+    $('f-title').value = g?.title || ''; $('f-year').value = g?.year || ''; $('f-genre').value = g?.genre || '';
+    $('f-status').value = g?.status || 'working'; $('f-version').value = g?.version || ''; $('f-min').value = g?.min_android || 'Android 7.0+';
+    $('f-color').value = g?.color || '#ff3b5c'; $('f-sort').value = g?.sort ?? 0; $('f-blurb').value = g?.blurb || '';
+    $('files').classList.toggle('hide', !g); $('delete').classList.toggle('hide', !g);
+    $('apk-now').textContent = g?.apk_key ? `Current: ${g.apk_key.split('/').pop()} (${(g.apk_size / 1048576).toFixed(1)} MB)` : 'No APK yet';
+    $('cover-now').textContent = g?.cover_key ? 'Current: ' + g.cover_key.split('/').pop() : 'Auto pixel cover';
+    $('editor').classList.remove('hide'); $('editor').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  $('save').onclick = async () => {
+    const body = { id: current?.id, title: $('f-title').value, year: $('f-year').value, genre: $('f-genre').value, status: $('f-status').value,
+      version: $('f-version').value, min_android: $('f-min').value, color: $('f-color').value, sort: $('f-sort').value, blurb: $('f-blurb').value };
+    if (body.status === 'ready' && !current?.apk_key) { toast('Upload an APK before marking it Revived', true); return; }
+    $('save').disabled = true;
+    try { const d = await api('/api/admin/games', { method: 'POST', body: JSON.stringify(body) }); toast('Saved'); await refresh(); edit(games.find(g => g.id === d.game.id)); }
+    catch (e) { toast(e.message, true); }
+    $('save').disabled = false;
+  };
+  $('delete').onclick = async () => {
+    if (!current || !confirm(`Delete "${current.title}" and its files? This can't be undone.`)) return;
+    try { await api('/api/admin/games?id=' + encodeURIComponent(current.id), { method: 'DELETE' }); $('editor').classList.add('hide'); toast('Deleted'); refresh(); }
+    catch (e) { toast(e.message, true); }
+  };
+  for (const kind of ['apk', 'cover']) {
+    $(kind + '-file').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 95 * 1048576) { toast('File is over 95 MB. Ask Claude to switch on big-file uploads.', true); e.target.value = ''; return; }
+      try { await upload(kind, f, $(kind + '-bar')); toast(kind === 'apk' ? 'APK uploaded' : 'Cover uploaded'); await refresh(); edit(games.find(g => g.id === current.id)); }
+      catch (err) { toast(err.message, true); }
+      e.target.value = '';
+    };
+  }
+  $('reqs').onchange = async e => {
+    const id = e.target.dataset.req; if (!id) return;
+    try { await api('/api/admin/requests', { method: 'PATCH', body: JSON.stringify({ id: +id, status: e.target.value }) }); toast('Updated'); }
+    catch (err) { toast(err.message, true); }
+  };
+  $('reqs').onclick = async e => {
+    const id = e.target.dataset.del; if (!id || !confirm('Delete this request?')) return;
+    try { await api('/api/admin/requests?id=' + id, { method: 'DELETE' }); refresh(); } catch (err) { toast(err.message, true); }
+  };
+
+  if (pw) login();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Cloudflare Pages project for Extra Life
+name = "extralife"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "extralife-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "extralife-files"
+
+# Secrets (set in the dashboard or with `wrangler pages secret put`, never committed):
+#   ADMIN_PASSWORD  – password for /admin (10+ characters)
+#   HASH_SALT       – any random string; anonymises visitor IPs for voting

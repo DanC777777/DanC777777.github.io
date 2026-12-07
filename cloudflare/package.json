@@ -1,0 +1,9 @@
+{
+  "name": "extralife",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:init": "wrangler d1 execute extralife-db --remote --file=schema.sql",
+    "deploy": "wrangler pages deploy"
+  }
+}
