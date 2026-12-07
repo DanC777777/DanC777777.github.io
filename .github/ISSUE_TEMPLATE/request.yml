@@ -1,0 +1,36 @@
+name: Request a game
+description: Ask for an old Android game to be revived on Extra Life
+title: "[Request] "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the request! Before posting, check the [open requests](https://github.com/DanC777777/DanC777777.github.io/issues?q=is%3Aissue+is%3Aopen+label%3Arequest). If your game is already there, give it a 👍 instead. The most-voted games go first.
+  - type: input
+    id: game
+    attributes:
+      label: Game name
+      placeholder: e.g. Beat the Boss 2
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Old Play Store link or package name (if you know it)
+      placeholder: e.g. com.example.game
+  - type: input
+    id: year
+    attributes:
+      label: Roughly what year was it from?
+  - type: textarea
+    id: why
+    attributes:
+      label: What happens now when you try to play it?
+      placeholder: e.g. won't install on my Pixel 8, or crashes on launch
+  - type: checkboxes
+    id: apk
+    attributes:
+      label: Original files
+      options:
+        - label: I still have the original APK (and OBB, if it had one) and can share it
