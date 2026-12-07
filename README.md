@@ -1,22 +1,31 @@
 # Extra Life
 
-Old Android games, rebuilt to run on modern 64-bit phones. Live at **https://danc777777.github.io**.
+Old Android games, rebuilt to run on modern 64-bit phones. Visitors can download revived games, request new ones and vote. Hosted on your own Cloudflare account.
 
-## Add a game (about 2 minutes)
+Everything runs on your own Cloudflare account:
 
-1. **Upload the APK.** Go to [Releases → Draft a new release](https://github.com/DanC777777/DanC777777.github.io/releases/new). Make a tag such as `beat-the-boss-2-v1`, drag the `.apk` into the box, and press **Publish release**.
-2. **Copy the APK link.** On the release page, right-click (or long-press) the APK file → Copy link.
-3. **Edit `games.js`.** Find the game, or copy a block for a new one. Set `status: "ready"`, paste the link into `apk`, then fill `version` and `size`. Commit.
-4. **Optional cover.** Upload an image to `assets/covers/` and set `cover: "assets/covers/<name>.jpg"`. Without one, the site draws a pixel-art cover.
+| Part | Cloudflare product | Cost |
+|---|---|---|
+| Website + API | Pages + Pages Functions | free |
+| Requests, votes, game list | D1 database (`extralife-db`) | free tier |
+| APKs and cover images | R2 storage (`extralife-files`) | free up to 10 GB, no download fees |
+| Your domain | Cloudflare Registrar | yearly fee |
 
-The site updates about a minute after each commit.
+## Pages
 
-## Requests and votes
+- `/`: the public site, with games, built-in requests and one-click voting (one vote per visitor, no account needed)
+- `/admin`: password-protected. Add or edit games, upload APKs and covers, and manage requests (open → working → revived, or delete spam)
+- `/dl/<game-id>`: APK download, which also counts downloads
 
-"Request a game" opens a GitHub issue form, which is labelled `request` automatically. The Requests section on the site lists open request issues, sorted by 👍 reactions, so a 👍 is a vote. Close an issue once the game is revived, or if you're not doing it.
+## Setup (one time)
 
-## Files
+1. Create the D1 database `extralife-db` and run `schema.sql` on it.
+2. Create the R2 bucket `extralife-files`.
+3. Put the database id into `wrangler.toml`.
+4. Create a Pages project from this repo (Git integration: root directory `/`, no build command, output directory `public`), or use `wrangler pages deploy`.
+5. Add the secrets `ADMIN_PASSWORD` and `HASH_SALT`.
+6. Add your custom domain under the Pages project's **Custom domains**.
 
-- `index.html`: the whole site (layout, styles, script)
-- `games.js`: the game list, the only file you need to edit
-- `.github/ISSUE_TEMPLATE/request.yml`: the request form
+## Limits
+
+Uploads through `/admin` go up to about 95 MB per file, which is Cloudflare's request size limit on the free plan. Bigger games (with OBB data) need direct-to-R2 uploads, which can be added when needed.
